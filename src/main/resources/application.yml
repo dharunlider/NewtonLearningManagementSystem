@@ -1,0 +1,59 @@
+cors:
+  allowedOrigin: '*'
+  allowedMethods: '*'
+  allowedHeaders: '*'
+  allowedCredentials: true
+  corsConfiguration: '/**'
+
+  runtime: java
+env: flex
+
+handlers:
+  - url: /.*
+
+
+health_check:
+  enable_health_check: False
+
+spring:
+  datasource:
+    url: ${DB_URL:}
+    username: ${DB_USER:}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+  mail:
+    host: smtp.zoho.in
+    port: 587
+#    username: ss.newtoncollege.edu.sg@gmail.com
+#    password: dlggfttkotcnakqf
+    username: dummy
+    password: dummy
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+        ssl:
+          enable: true
+  lifecycle:
+    timeout-per-shutdown-phase: 0s
+server:
+
+  port: ${PORT:8080}
+  connection-timeout: 590000
+
+stripe:
+  secretKey: ${STRIPE_SECRET_KEY:}
+
+main:
+  datasource:
+    hikari:
+      max-lifetime: 590000
+
+logging:
+  level:
+    org.springframework.mail: DEBUG

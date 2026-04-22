@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Course Registration Approved - Newton International College</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+    :root {
+      --primary: #000000;
+      --primary-dark: #000000;
+      --secondary: #000000;
+      --light-gray: #f8f9fa;
+      --medium-gray: #e9ecef;
+      --dark-gray: #000000;
+      --text: #000000;
+      --white: #ffffff;
+      --success: #000000;
+    }
+
+    body {
+      font-family: 'Poppins', Arial, sans-serif;
+      line-height: 1.6;
+      color: var(--text);
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 0;
+      background-color: var(--light-gray);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .email-container {
+      padding: 20px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+      padding-top: 20px;
+    }
+
+    .logo {
+      width: 200px;
+      height: auto;
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: 12px;
+      padding: 40px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.05);
+      margin-bottom: 30px;
+    }
+
+    h1 {
+      color: var(--secondary);
+      margin-top: 20px;
+      margin-bottom: 10px;
+      font-weight: 600;
+      font-size: 24px;
+    }
+
+    h2 {
+      color: var(--secondary);
+      font-weight: 600;
+      font-size: 20px;
+      margin-top: 30px;
+      margin-bottom: 15px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--medium-gray);
+    }
+
+    .highlight {
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    .success-box {
+      background-color: rgba(0,0,0,0.05);
+      border-left: 4px solid var(--success);
+      padding: 20px;
+      margin: 25px 0;
+      border-radius: 0 8px 8px 0;
+    }
+
+    .detail-item {
+      margin-bottom: 12px;
+      display: flex;
+    }
+
+    .detail-label {
+      font-weight: 500;
+      color: var(--secondary);
+      width: 160px;
+      flex-shrink: 0;
+    }
+
+    .divider {
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--medium-gray), transparent);
+      margin: 30px 0;
+    }
+
+    .btn {
+      display: inline-block;
+      background: var(--primary);
+      color: var(--white) !important;
+      text-decoration: none;
+      padding: 12px 25px;
+      border-radius: 8px;
+      margin: 20px 0;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      text-align: center;
+    }
+
+    .btn:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+
+    .footer {
+      margin-top: 30px;
+      font-size: 13px;
+      color: var(--dark-gray);
+      text-align: center;
+      padding: 20px 0;
+      line-height: 1.5;
+    }
+
+    .contact-link {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .contact-link:hover {
+      text-decoration: underline;
+    }
+
+    @media only screen and (max-width: 600px) {
+      .card {
+        padding: 30px 20px;
+      }
+
+      .detail-item {
+        flex-direction: column;
+      }
+
+      .detail-label {
+        width: 100%;
+        margin-bottom: 5px;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="email-container">
+  <!-- Header with logo -->
+  <div class="header">
+    <img src="https://res.cloudinary.com/dpz3ic2yn/image/upload/v1752726878/logopng_1_f8kzwd.jpg" alt="Newton International College" class="logo">
+    <h1>Your Course Registration Has Been Approved</h1>
+  </div>
+
+  <!-- Main content card -->
+  <div class="card">
+    <p>Dear <span th:text="${registrationAdvance.name}" class="highlight"></span>,</p>
+
+    <div class="success-box">
+      <p>We are pleased to inform you that your registration for <strong th:text="${registrationAdvance.course}"></strong> has been approved.</p>
+      <p style="margin-bottom: 0;">Welcome to Newton International College!</p>
+    </div>
+
+    <h2>Registration Details</h2>
+    <div class="detail-item">
+      <span class="detail-label">Student ID:</span>
+      <span th:text="${registrationAdvance.studentIds}"></span>
+    </div>
+    <div class="detail-item">
+      <span class="detail-label">Course:</span>
+      <span th:text="${registrationAdvance.course}"></span>
+    </div>
+    <div class="detail-item">
+      <span class="detail-label">Batch:</span>
+      <span th:text="${batch.name} + ' (' + ${batch.batchcode} + ')'"></span>
+    </div>
+    <div class="detail-item">
+      <span class="detail-label">Course Fee:</span>
+      <span>$<span th:text="${#numbers.formatDecimal(registrationAdvance.courseFee, 0, 2)}"></span></span>
+    </div>
+    <div class="detail-item">
+      <span class="detail-label">Registration Fee:</span>
+      <span>$<span th:text="${#numbers.formatDecimal(registrationAdvance.registrationFee, 0, 2)}"></span></span>
+    </div>
+    <div class="detail-item">
+      <span class="detail-label">Enrollment Date:</span>
+      <span th:text="${#temporals.format(registrationAdvance.enrolledDate, 'dd MMMM yyyy')}"></span>
+    </div>
+
+    <div class="divider"></div>
+
+    <h2>Batch Information</h2>
+    <div class="detail-item">
+      <span class="detail-label">Duration:</span>
+      <span th:text="${batch.duration}"></span>
+    </div>
+    <div class="detail-item">
+      <span class="detail-label">Lessons Per Week:</span>
+      <span th:text="${batch.lessonsPerWeek}"></span>
+    </div>
+    <div class="detail-item" th:if="${batch.venue != null}">
+      <span class="detail-label">Venue:</span>
+      <span th:text="${batch.venue}"></span>
+    </div>
+    <div class="detail-item" th:if="${batch.onlineclasslink != null}">
+      <span class="detail-label">Online Class Link:</span>
+      <a th:href="${batch.onlineclasslink}" class="contact-link" th:text="${batch.onlineclasslink}"></a>
+    </div>
+
+    <div class="divider"></div>
+
+    <p>Your student portal credentials will be sent to you separately within 2 business days. Please check your email (including spam folder) for this important information.</p>
+
+    <p>If you have any questions or need further assistance, please don't hesitate to contact our admissions team.</p>
+
+    <div style="text-align: center; margin: 30px 0 20px;">
+      <a href="mailto:Newtoninternationalcollege@gmail.com" class="btn">Contact Admissions Team</a>
+    </div>
+
+    <p>We look forward to seeing you in class!</p>
+    <p>Warm regards,<br><strong>The Newton International College Team</strong></p>
+  </div>
+
+  <!-- Footer with contact details -->
+  <div class="footer">
+    <div style="margin-bottom: 15px;">
+      <strong style="color: var(--dark-gray); font-size: 14px;">Newton INTERNATIONAL COLLEGE</strong><br>
+      <span style="font-size: 12px;">CPE Reg. No: 202031732C</span>
+    </div>
+    <div style="margin-bottom: 15px;">
+      35 Selegie Road #09-14/15,<br>
+      Parklane Shopping Mall,<br>
+      Singapore 188307
+    </div>
+    <div style="margin-bottom: 10px;">
+      <span style="display: inline-block; margin: 0 5px;">📞 +65 8921 2167</span>
+      <span style="display: inline-block; margin: 0 5px;">📞 +65 8894 4752</span>
+    </div>
+    <div style="margin-bottom: 10px;">
+      <a href="mailto:Newtoninternationalcollege@gmail.com" class="contact-link">📧 Newtoninternationalcollege@gmail.com</a>
+    </div>
+    <div>
+      <a href="https://www.newton.edu.sg" class="contact-link">🌐 www.newton.edu.sg</a>
+    </div>
+    <div style="margin-top: 20px; font-size: 11px; color: var(--dark-gray);">
+      © 2024 Newton International College. All rights reserved.
+    </div>
+  </div>
+</div>
+</body>
+</html>

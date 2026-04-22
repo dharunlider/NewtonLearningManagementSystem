@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enrollment Confirmation - Newton International College</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --primary: #3498db;
+            --primary-dark: #2980b9;
+            --secondary: #2c3e50;
+            --light-gray: #f8f9fa;
+            --medium-gray: #e9ecef;
+            --dark-gray: #7f8c8d;
+            --text: #333333;
+            --white: #ffffff;
+            --success: #2ecc71;
+        }
+
+        body {
+            font-family: 'Poppins', Arial, sans-serif;
+            line-height: 1.6;
+            color: var(--text);
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 0;
+            background-color: var(--light-gray);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .email-container {
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-top: 20px;
+        }
+
+        .logo {
+            width: 200px;
+            height: auto;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            color: var(--secondary);
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        h3 {
+            color: var(--secondary);
+            font-weight: 500;
+            font-size: 1.25rem;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+
+        .highlight {
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        ul {
+            padding-left: 20px;
+            margin: 15px 0;
+        }
+
+        li {
+            margin-bottom: 10px;
+        }
+
+        .footer {
+            margin-top: 30px;
+            font-size: 13px;
+            color: var(--dark-gray);
+            text-align: center;
+            padding: 20px 0;
+            line-height: 1.5;
+        }
+
+        .divider {
+            height: 1px;
+            background: linear-gradient(to right, transparent, var(--medium-gray), transparent);
+            margin: 30px 0;
+        }
+
+        .btn {
+            display: inline-block;
+            background: var(--primary);
+            color: var(--white) !important;
+            text-decoration: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+        }
+
+        .note-box {
+            background-color: rgba(52, 152, 219, 0.08);
+            border-left: 4px solid var(--primary);
+            padding: 20px;
+            margin: 25px 0;
+            font-size: 15px;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .success-icon {
+            color: var(--success);
+            font-size: 20px;
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+
+        .detail-item {
+            margin-bottom: 12px;
+        }
+
+        .detail-label {
+            font-weight: 500;
+            color: var(--secondary);
+            display: inline-block;
+            width: 120px;
+        }
+
+        .contact-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .contact-link:hover {
+            text-decoration: underline;
+        }
+
+        @media only screen and (max-width: 600px) {
+            .card {
+                padding: 30px 20px;
+            }
+
+            .detail-label {
+                width: 100px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="email-container">
+    <!-- Header with logo -->
+    <div class="header">
+        <img src="https://res.cloudinary.com/dpz3ic2yn/image/upload/v1752726878/logopng_1_f8kzwd.jpg" alt="Newton International College" class="logo">
+    </div>
+
+    <!-- Main content card -->
+    <div class="card">
+        <h2>Dear <span th:text="${name}" class="highlight"></span>,</h2>
+
+        <p>Thank you for choosing Newton International College! We're excited to have you join our learning community.</p>
+
+        <h3>Enrollment Confirmation</h3>
+        <p>You've successfully enrolled in:</p>
+        <div style="background-color: var(--light-gray); padding: 15px; border-radius: 8px; margin: 15px 0;">
+            <strong th:text="${course}" style="color: var(--primary); font-size: 16px;"></strong>
+        </div>
+
+        <div class="note-box">
+            <span class="success-icon">✓</span>
+            <strong>Your enrollment was received successfully!</strong>
+            <p style="margin: 8px 0 0 0;">Our administration team is reviewing your submitted details. You'll receive your course schedule and student portal credentials via email within 2-3 business days.</p>
+        </div>
+
+        <div class="divider"></div>
+
+        <h3>Enrollment Details</h3>
+        <div class="detail-item">
+            <span class="detail-label">Submitted on:</span>
+            <span th:text="${enrollmentDate}"></span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">NRIC:</span>
+            <span th:text="${nric}"></span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Email:</span>
+            <span th:text="${email}"></span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Phone:</span>
+            <span th:text="${phone}"></span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Commencement:</span>
+            <span th:text="${commencementDate}" class="highlight"></span>
+        </div>
+
+        <div class="divider"></div>
+
+        <h3>What's Next?</h3>
+        <ol style="padding-left: 20px; margin: 15px 0;">
+            <li>Our team will verify your details (2-3 business days)</li>
+            <li>You'll receive login credentials for the student portal</li>
+            <li>Check your email for orientation materials</li>
+            <li>Prepare for classes starting on <span th:text="${commencementDate}" class="highlight"></span></li>
+        </ol>
+
+        <p style="margin-top: 25px;">We recommend adding <a href="mailto:Newtoninternationalcollege@gmail.com" class="contact-link">Newtoninternationalcollege@gmail.com</a> to your contacts to ensure you receive all important communications.</p>
+
+        <div style="text-align: center; margin: 30px 0 20px;">
+            <a href="mailto:Newtoninternationalcollege@gmail.com" class="btn">Contact Admissions Team</a>
+        </div>
+
+        <p>Welcome to the Newton International College community!</p>
+        <p>Warm regards,<br><strong>The Newton International College Team</strong></p>
+    </div>
+
+    <!-- Footer with contact details -->
+    <div class="footer">
+        <div style="margin-bottom: 15px;">
+            <strong style="color: var(--secondary); font-size: 14px;">Newton INTERNATIONAL COLLEGE</strong><br>
+            <span style="font-size: 12px;">CPE Reg. No: 202031732C</span>
+        </div>
+        <div style="margin-bottom: 15px;">
+            35 Selegie Road #09-14/15,<br>
+            Parklane Shopping Mall,<br>
+            Singapore 188307
+        </div>
+        <div style="margin-bottom: 10px;">
+            <span style="display: inline-block; margin: 0 5px;">📞 +65 8921 2167</span>
+            <span style="display: inline-block; margin: 0 5px;">📞 +65 8894 4752</span>
+        </div>
+        <div style="margin-bottom: 10px;">
+            <a href="mailto:Newtoninternationalcollege@gmail.com" class="contact-link">📧 Newtoninternationalcollege@gmail.com</a>
+        </div>
+        <div>
+            <a href="https://www.newton.edu.sg" class="contact-link">🌐 www.newton.edu.sg</a>
+        </div>
+        <div style="margin-top: 20px; font-size: 11px; color: var(--dark-gray);">
+            © 2024 Newton International College. All rights reserved.
+        </div>
+    </div>
+</div>
+</body>
+</html>
