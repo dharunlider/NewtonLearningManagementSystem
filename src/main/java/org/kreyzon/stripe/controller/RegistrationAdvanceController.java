@@ -971,6 +971,12 @@ public class RegistrationAdvanceController {
         return ResponseEntity.ok(result);
     }
 
-
+    @GetMapping("/active/batch/{batchId}")
+    public ResponseEntity<List<RegistrationAdvance>> getActiveStudentsByBatchId(
+            @PathVariable Long batchId) {
+        List<RegistrationAdvance> activeStudents =
+                registrationAdvanceService.getActiveStudentsByBatchId(batchId);
+        return ResponseEntity.ok(activeStudents);
+    }
 
 }

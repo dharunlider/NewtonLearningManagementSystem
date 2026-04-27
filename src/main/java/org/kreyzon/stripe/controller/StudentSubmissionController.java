@@ -2,6 +2,7 @@ package org.kreyzon.stripe.controller;
 
 import org.kreyzon.stripe.dto.StudentSubmissionRequestDTO;
 import org.kreyzon.stripe.entity.StudentSubmission;
+import org.kreyzon.stripe.repository.StudentAnswerRepository;
 import org.kreyzon.stripe.repository.StudentSubmissionRepository;
 import org.kreyzon.stripe.service.StudentSubmissionService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,6 +11,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/submissions")
@@ -22,6 +24,9 @@ public class StudentSubmissionController {
 
     @Autowired
     private JavaMailSender mailSender;
+
+    @Autowired
+    private StudentAnswerRepository studentAnswerRepository;
 
     @PostMapping("/upload")
     public ResponseEntity<String> uploadSubmission(@RequestBody StudentSubmissionRequestDTO request) {
@@ -83,5 +88,12 @@ public class StudentSubmissionController {
         return ResponseEntity.ok(response);
     }
 
+    // StudentSubmissionController.java — add this endpoint
+    @GetMapping("/count/assessment/{trentAssessmentId}")
+    public ResponseEntity<Map<String, Long>> getSubmissionCountByAssessmentId(
+            @PathVariable Long trentAssessmentId) {
+        long count = submissionService.countByAssessmentId(trentAssessmentId);
+        return ResponseEntity.ok(Map.of("count", count));
+    }
 
 }

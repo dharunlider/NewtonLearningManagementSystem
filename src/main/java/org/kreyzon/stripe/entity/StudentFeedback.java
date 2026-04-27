@@ -1,34 +1,37 @@
 package org.kreyzon.stripe.entity;
 
+import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
 
 import javax.persistence.*;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
-@Getter
-@Setter
 @Entity
+@Data
+@Table(
+        uniqueConstraints = @UniqueConstraint(columnNames = {"studentId", "form_id"})
+)
 public class StudentFeedback {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne
-    private RegistrationAdvance registrationAdvance;
-
+    private Long studentId;
     private String studentName;
 
+    private Long batchId;
     private String intakeId;
 
-    private Long batchId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "form_id")
+    private FeedbackForm feedbackForm;
 
     private LocalDateTime submittedAt = LocalDateTime.now();
 
-    private Long studentId;
-
-
-    @OneToMany(mappedBy = "studentFeedback", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
-    private List<FeedbackAnswer> answers;
+    @OneToMany(mappedBy = "studentFeedback", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<FeedbackAnswer> answers = new ArrayList<>();
 }

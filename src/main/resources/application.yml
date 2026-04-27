@@ -57,3 +57,4 @@ main:
 logging:
   level:
     org.springframework.mail: DEBUG
+

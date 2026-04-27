@@ -192,6 +192,10 @@ public class StudentSubmissionService {
         return "Submissions deleted successfully.";
     }
 
+    // StudentSubmissionService.java — add this method
+    public long countByAssessmentId(Long trentAssessmentId) {
+        return repository.countByTrentAssessmentId(trentAssessmentId);
+    }
 
 
 }
