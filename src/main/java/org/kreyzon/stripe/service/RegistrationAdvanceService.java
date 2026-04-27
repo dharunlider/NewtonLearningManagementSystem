@@ -1185,7 +1185,9 @@ public class RegistrationAdvanceService {
     }
 
 
-
+    public List<RegistrationAdvance> getActiveStudentsByBatchId(Long batchId) {
+        return registrationAdvanceRepository.findActiveStudentsByBatchId(batchId);
+    }
 
 
 

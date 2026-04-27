@@ -9,8 +9,9 @@ import java.util.Optional;
 
 public interface StudentFeedbackRepository extends JpaRepository<StudentFeedback, Long> {
 
-    List<StudentFeedback> findByIntakeId(String intakeId);
-    List<StudentFeedback> findByBatchId(Long batchId);
+    boolean existsByStudentIdAndFeedbackForm_Id(Long studentId, Long formId);
 
-    boolean existsByStudentId(Long studentId);
+    List<StudentFeedback> findByFeedbackForm_Id(Long formId);
+
+    boolean existsByFeedbackForm_Id(Long formId);
 }

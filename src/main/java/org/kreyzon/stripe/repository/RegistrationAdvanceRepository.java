@@ -80,4 +80,13 @@ public interface RegistrationAdvanceRepository extends JpaRepository<Registratio
     @Modifying
     @Query("UPDATE RegistrationAdvance r SET r.certificate = true WHERE r.id IN :ids")
     void updateCertificatesToTrueForIds(@Param("ids") List<Long> ids);
+
+
+    @Query("SELECT r FROM RegistrationAdvance r WHERE r.batch.onlineclasslink LIKE :meetingId AND r.status = 'Active'")
+    List<RegistrationAdvance> findActiveByMeetingId(@Param("meetingId") String meetingId);
+
+    @Query("SELECT ra FROM RegistrationAdvance ra WHERE ra.batch.id = :batchId AND ra.status = 'Active'")
+    List<RegistrationAdvance> findActiveStudentsByBatchId(Long batchId);
+
+
 }

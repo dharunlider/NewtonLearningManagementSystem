@@ -11,5 +11,6 @@ import java.util.List;
 public interface TrentAssessmentRepository extends JpaRepository<TrentAssessment, Long> {
     List<TrentAssessment> findByBatchId(Long batchId);
     List<TrentAssessment> findByBatchIdAndModuleName(Long batchId, String moduleName);
+    List<TrentAssessment> findByBatchIdAndModuleId(Long batchId, Long moduleId);
 
 }

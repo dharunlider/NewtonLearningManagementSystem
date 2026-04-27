@@ -57,23 +57,51 @@ public class UserService {
     }
 
     // Update user by userId
+//    public User updateUser(String userId, User user) {
+//        User existingUser = userRepository.findByUserId(userId)
+//                .orElseThrow(() -> new RuntimeException("User not found with id: " + userId));
+//
+//        existingUser.setName(user.getName());
+//        existingUser.setEmail(user.getEmail());
+//        existingUser.setAbout(user.getAbout());
+//        existingUser.setProfile_Url(user.getProfile_Url());
+//
+//        // Update the password if provided
+//        if (user.getPassword() != null && !user.getPassword().isEmpty()) {
+//            // Directly set the password without encoding
+//            existingUser.setPassword(user.getPassword());
+//        }
+//
+//        return userRepository.save(existingUser);
+//    }
+
     public User updateUser(String userId, User user) {
         User existingUser = userRepository.findByUserId(userId)
-                .orElseThrow(() -> new RuntimeException("User not found with id: " + userId));
+                .orElseThrow(() -> new RuntimeException("User not found"));
 
-        existingUser.setName(user.getName());
-        existingUser.setEmail(user.getEmail());
-        existingUser.setAbout(user.getAbout());
-        existingUser.setProfile_Url(user.getProfile_Url());
+        if (user.getName() != null) {
+            existingUser.setName(user.getName());
+        }
 
-        // Update the password if provided
+        if (user.getEmail() != null) {
+            existingUser.setEmail(user.getEmail());
+        }
+
+        if (user.getAbout() != null) {
+            existingUser.setAbout(user.getAbout());
+        }
+
+        if (user.getProfile_Url() != null) {
+            existingUser.setProfile_Url(user.getProfile_Url());
+        }
+
         if (user.getPassword() != null && !user.getPassword().isEmpty()) {
-            // Directly set the password without encoding
-            existingUser.setPassword(user.getPassword());
+            existingUser.setPassword(passwordEncoder.encode(user.getPassword())); // 🔥 encode!
         }
 
         return userRepository.save(existingUser);
     }
+
     private static final int OTP_LENGTH = 6; // Length of OTP
 //    String otp = generateOtp();
     //    public boolean sendOtp(String email) {

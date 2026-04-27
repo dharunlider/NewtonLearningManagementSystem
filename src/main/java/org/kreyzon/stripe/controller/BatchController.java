@@ -1,9 +1,6 @@
 package org.kreyzon.stripe.controller;
 
-import org.kreyzon.stripe.dto.BatchSummaryDTO;
-import org.kreyzon.stripe.dto.IntakeDetailsDTO;
-import org.kreyzon.stripe.dto.ModuleResponseDTO;
-import org.kreyzon.stripe.dto.ModuleResult;
+import org.kreyzon.stripe.dto.*;
 import org.kreyzon.stripe.entity.Batch;
 import org.kreyzon.stripe.entity.BatchDay;
 import org.kreyzon.stripe.entity.IntakeDetails;
@@ -322,6 +319,33 @@ public class BatchController {
         }
     }
 
+    @GetMapping("/intake-detail/batch/{batchId}")
+    public ResponseEntity<List<IntakeDetailDTO>> getIntakesByBatchId(
+            @PathVariable Long batchId) {
+
+        List<IntakeDetails> intakes = intakeDetailsRepository.findByBatchId(batchId);
+
+        List<IntakeDetailDTO> response = intakes.stream().map(intake -> {
+
+            IntakeDetailDTO dto = new IntakeDetailDTO();
+
+            dto.setIntakeId(intake.getIntakeId());
+            dto.setBatchId(intake.getBatchId());
+            dto.setCourse(intake.getCourse());
+            dto.setType(intake.getType());
+            dto.setTrainers(intake.getTrainers());
+            dto.setAssessors(intake.getAssessors());
+            dto.setModuleDetails(intake.getModuleDetails());
+            dto.setCurrentModule(intake.getCurrentModule());
+            dto.setLessonsPerWeek(intake.getLessonsPerWeek());
+            dto.setAssignment(intake.isAssignment());
+
+            return dto;
+
+        }).toList();
+
+        return ResponseEntity.ok(response);
+    }
 
 
 }

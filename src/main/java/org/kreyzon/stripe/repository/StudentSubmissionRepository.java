@@ -14,5 +14,6 @@ public interface StudentSubmissionRepository extends JpaRepository<StudentSubmis
     List<StudentSubmission> findByBatchId(Long batchId);
     List<StudentSubmission> findByIntakeId(String intakeId);
     List<StudentSubmission> findByBatchIdAndIntakeId(Long batchId, String intakeId);
+    long countByTrentAssessmentId(Long trentAssessmentId);
 
 }

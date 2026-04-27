@@ -1,15 +1,17 @@
 package org.kreyzon.stripe.dto;
 
+import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
 import org.kreyzon.stripe.dto.FeedbackResponseEntryDTO;
 
 import java.util.List;
+import org.kreyzon.stripe.enums.FeedbackType;
 import java.util.Map;
 
-@Getter
-@Setter
+@Data
 public class FeedbackResponseDTO {
-    private Map<Long, String> questions; // questionId → questionText
+    private FeedbackType feedbackType;
+    private List<QuestionSummaryDTO> questions;
     private List<FeedbackResponseEntryDTO> responses;
 }
