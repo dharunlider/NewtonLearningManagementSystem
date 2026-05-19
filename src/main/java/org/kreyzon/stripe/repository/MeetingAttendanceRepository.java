@@ -12,4 +12,6 @@ public interface MeetingAttendanceRepository
     List<MeetingAttendance> findBySessionId(String sessionId);
     List<MeetingAttendance> findByBatchIdAndIntakeId(Long batchId, String intakeId);
     boolean existsBySessionId(String sessionId); // prevent duplicate saves
+    List<MeetingAttendance> findByBatchId(Long batchId);
+    List<MeetingAttendance> findByBatchIdAndSessionId(Long batchId, String sessionId);
 }

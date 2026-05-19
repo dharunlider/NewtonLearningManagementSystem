@@ -28,7 +28,7 @@ public class AlumniController {
 //        return ResponseEntity.ok("Student moved to alumni successfully.");
 //    }
 
-    @Scheduled(cron = "0 50 16 * * ?") // This will run every day at 5:47 PM
+//    @Scheduled(cron = "0 50 16 * * ?") // This will run every day at 5:47 PM
     @PostMapping("movetoalumnis")
     public void checkAndMoveExpiredStudents() {
         alumniService.moveExpiredStudentsToAlumni();

@@ -6,10 +6,7 @@ import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.font.PDType1Font;
 import org.apache.pdfbox.pdmodel.graphics.color.PDColor;
 import org.apache.pdfbox.pdmodel.graphics.color.PDDeviceRGB;
-import org.kreyzon.stripe.dto.EnrollmentDTO;
-import org.kreyzon.stripe.dto.IntakeDetailsDTO;
-import org.kreyzon.stripe.dto.IntakeDetailsMapper;
-import org.kreyzon.stripe.dto.StudentCertificateDTO;
+import org.kreyzon.stripe.dto.*;
 import org.kreyzon.stripe.entity.*;
 import org.kreyzon.stripe.repository.*;
 import org.kreyzon.stripe.service.email.EmailService;
@@ -133,6 +130,7 @@ public class RegistrationAdvanceService {
 
     public RegistrationAdvance enrollStudent(EnrollmentDTO enrollmentDTO, int startModulus, LocalDate enrollmentDate, List<ScheduleDate> scheduleDate  ) {
         Optional<Batch> batchOpt = batchRepository.findById(enrollmentDTO.getBatchId());
+        RegistrationAdvance reg = new RegistrationAdvance();
 
         if (batchOpt.isPresent()) {
             Batch batch = batchOpt.get();
@@ -144,6 +142,22 @@ public class RegistrationAdvanceService {
 // Convert String to DayOfWeek
             DayOfWeek startDay = DayOfWeek.valueOf(startDayString.toUpperCase());
             DayOfWeek endDay = DayOfWeek.valueOf(endDayString.toUpperCase()); // Dynamically choose the end day
+
+            Batch batch1 = batchRepository.findById(batch.getId())
+                    .orElseThrow(() -> new RuntimeException("Batch not found"));
+            // Build mark sheet from batch modules
+            List<MarkSheet> markSheets = new ArrayList<>();
+            for (ModuleDetails moduleDetail : batch1.getModuleDetails()) {
+                markSheets.add(new MarkSheet(
+                        moduleDetail.getModuleName(),      // module
+                        moduleDetail.getModuleNameCode(),      // moduleCode (make sure this getter exists)
+                        -1                                 // default mark
+
+                ));
+                System.out.println("Module: " + moduleDetail.getModuleName() + ", Code: " + moduleDetail.getModuleNameCode());
+
+            }
+            reg.setMarkSheets(markSheets);
 
 
             // Create and save the new student
@@ -257,6 +271,7 @@ public class RegistrationAdvanceService {
             LocalDate endDate = calculateEnrollmentEndDate(startDate,endDay);
             enrollment.setStartModulus(startModulus);
             enrollment.setEnrolledDate(enrollmentDate);
+            enrollment.setMarkSheets(markSheets);
 
             // Set end modulus based on batch type and start modulus
 //            int duration = 12;
@@ -427,6 +442,195 @@ public class RegistrationAdvanceService {
         return registrationAdvance.getCourseFees(); // Return the list of CourseFee associated with the registration
     }
 
+//    public String generateIntakeIdDetails(EnrollmentDTO enrollmentDTO, LocalDate enrollmentDate) {
+//        Long batchId = enrollmentDTO.getBatchId();
+//        if (batchId == null) {
+//            throw new IllegalArgumentException("Batch ID must be provided to generate intakeId.");
+//        }
+//
+//        // Fetch the Batch entity from the repository
+//        Optional<Batch> batchOpt = batchRepository.findById(batchId);
+//        if (batchOpt.isEmpty()) {
+//            throw new IllegalArgumentException("Batch not found for ID: " + batchId);
+//        }
+//        Batch batch = batchOpt.get();
+//        System.out.println(enrollmentDate+"enrollmentDate");
+//        int enrolledMonth = enrollmentDate.getMonthValue();
+//        int enrolledYear = enrollmentDate.getYear();
+//
+//        String coursename=batch.getCourse();
+//
+//        List<String> excludeWords1 = Arrays.asList("in", "to", "for","as","and","of","from","part-time","full-time","PartTime","FullTime");
+//
+//
+//        String coursenamesplitted = Arrays.stream(coursename.split("\\s+")) // Split into words
+//                .filter(word -> !word.isEmpty()) // Remove empty strings
+//                .filter(word -> !excludeWords1.contains(word.toLowerCase())) // Filter out excluded words
+//                .map(word -> {
+//
+//                    if (word.equalsIgnoreCase("computer")) {
+//                        return "comp";
+//                    } else if (word.matches("\\d+")) {
+//                        return word;
+//                    } else {
+//                        // For any other non-numeric word, return the first letter
+//                        return String.valueOf(word.charAt(0));
+//                    }
+//                })
+//                .collect(Collectors.joining("")) // Join letters with dots
+//                .replace("-", "") // Remove hyphens
+//                .toUpperCase(); // Convert to uppercase
+//
+//        // Remove the trailing period if present
+//        if (coursenamesplitted.endsWith(".")) {
+//            coursenamesplitted = coursenamesplitted.substring(0, coursenamesplitted.length() - 1);
+//        }
+//// Fetch all existing IntakeDetails for the batch
+//        List<IntakeDetails> intakeDetailsList = intakeDetailsRepository.findByBatchId(batchId);
+//
+//// Map the list of IntakeDetails to IntakeDetailsDTO
+//        List<IntakeDetailsDTO> existingIntakeDetails = intakeDetailsList.stream()
+//                .map(IntakeDetailsMapper::toDto)
+//                .collect(Collectors.toList());
+//
+//// Check if the enrolled date matches any existing IntakeDetails' startDate
+//        for (IntakeDetailsDTO details : existingIntakeDetails) {
+//            LocalDate startDate = details.getStartDate(); // No parsing needed
+//            String existingIntakeId = details.getIntakeId();
+//            if (startDate.getYear() == enrolledYear && startDate.getMonthValue() == enrolledMonth && existingIntakeId.contains(coursenamesplitted)) {
+//
+//                enrollmentDTO.setIntakeId(existingIntakeId);
+//                batch.setIntakeId(existingIntakeId);
+//                batchRepository.save(batch);
+//                return existingIntakeId;
+//            }
+//        }
+//
+//        // Fetch or create IntakeCounter entity
+////        IntakeCounter intakeCounter = intakeCounterRepository.findById(1L).orElse(new IntakeCounter());
+//        Optional<IntakeCounter> intakeCounterOpt = intakeCounterRepository.findByBatchId(batchId);
+//        IntakeCounter intakeCounter;
+//        if (intakeCounterOpt.isPresent()) {
+//            intakeCounter = intakeCounterOpt.get();
+//        } else {
+//            // Create a new IntakeCounter if none exists for the batch
+//            intakeCounter = new IntakeCounter();
+//            intakeCounter.setBatchId(batchId);
+//            intakeCounter.setLastGeneratedMonth(0); // Initialize with defaults
+//            intakeCounter.setLastGeneratedYear(0);
+//            intakeCounter.setGlobalIntakeCounter(0);
+//            intakeCounter.setPreviousGlobalIntakeCounter(0);
+//
+//            // Save the new IntakeCounter entity
+//            intakeCounterRepository.save(intakeCounter);
+//        }
+//
+//
+//        boolean isGapOfMonth = (enrolledYear != intakeCounter.getLastGeneratedYear()) ||
+//                (enrolledMonth - intakeCounter.getLastGeneratedMonth() > 1) ||
+//                (enrolledMonth - intakeCounter.getLastGeneratedMonth() < -10);
+//
+//        if (intakeCounter.getLastGeneratedMonth() == 0||intakeCounter.getGlobalIntakeCounter() == 0) {
+//            // Reset counter for new month or year or if it's the first entity
+//            intakeCounter.setLastGeneratedMonth(enrolledMonth);
+//            intakeCounter.setLastGeneratedYear(enrolledYear);
+//            intakeCounter.setGlobalIntakeCounter(intakeCounter.getGlobalIntakeCounter()+1);
+//        }
+//
+//        else if (enrolledMonth == intakeCounter.getLastGeneratedMonth() && enrolledYear == intakeCounter.getLastGeneratedYear()) {
+//            // Same month and year as before
+//            intakeCounter.setGlobalIntakeCounter(intakeCounter.getPreviousGlobalIntakeCounter());
+//        }
+//        else if (isGapOfMonth) {
+//            // Increment counter for new month or year
+//            intakeCounter.setLastGeneratedMonth(enrolledMonth);
+//            intakeCounter.setLastGeneratedYear(enrolledYear);
+//            intakeCounter.setGlobalIntakeCounter(intakeCounter.getPreviousGlobalIntakeCounter() + 1);
+//        } else {
+//            // Increment counter for new month or year
+//            intakeCounter.setLastGeneratedMonth(enrolledMonth);
+//            intakeCounter.setLastGeneratedYear(enrolledYear);
+//            intakeCounter.setGlobalIntakeCounter(intakeCounter.getPreviousGlobalIntakeCounter() + 1);
+//        }
+//
+//        // Store current globalIntakeCounter as previousGlobalIntakeCounter for next comparison
+//        intakeCounter.setPreviousGlobalIntakeCounter(intakeCounter.getGlobalIntakeCounter());
+//
+//        // Save/update IntakeCounter entity
+//        intakeCounterRepository.save(intakeCounter);
+//
+//        // Fetch the last intake count for the given month and year (assuming this logic is implemented elsewhere)
+//
+//        // Extract batchTypeCode, batchCourseCode, and enrolledYear
+//        String batchTypeCode = batch.getType();
+//        String batchCourseCode = batch.getCourse();
+//
+//
+//        String result = Arrays.stream(batchTypeCode.split("[\\s_]+"))                  // Split into words
+//                .filter(word -> !word.isEmpty())
+//                .map(word -> String.valueOf(word.charAt(0)))
+//                .collect(Collectors.joining())
+//                .toUpperCase();
+//
+//        List<String> excludeWords = Arrays.asList("in", "to", "for","as","and","of","from","part-time","full-time","PartTime","FullTime");
+//
+////        String result1 = Arrays.stream(batchCourseCode.split("\\s+"))        // Split into words
+////                .filter(word -> !word.isEmpty())
+////                .filter(word -> !excludeWords.contains(word))
+////                .map(word -> String.valueOf(word.charAt(0)))
+////                .collect(Collectors.joining("."))
+////                .replace("-", "")
+////                .toUpperCase();
+//        String result1 = Arrays.stream(batchCourseCode.split("\\s+")) // Split into words
+//                .filter(word -> !word.isEmpty()) // Remove empty strings
+//                .filter(word -> !excludeWords.contains(word.toLowerCase())) // Filter out excluded words
+//                .map(word -> {
+//                    // If the word is a number, keep it as is
+////                    if (word.matches("\\d+")) {
+////                        return word;
+////                    }
+////                    // Otherwise, return the first letter
+////                    return String.valueOf(word.charAt(0));
+//                    if (word.equals("computer")) {
+//                        return "comp";
+//                    } else if (word.matches("\\d+")) {
+//                        return word;
+//                    } else {
+//                        // For any other non-numeric word, return the first letter
+//                        return String.valueOf(word.charAt(0));
+//                    }
+//                })
+//                .collect(Collectors.joining("")) // Join letters with dots
+//                .replace("-", "") // Remove hyphens
+//                .toUpperCase(); // Convert to uppercase
+//
+//        // Remove the trailing period if present
+//        if (result1.endsWith(".")) {
+//            result1 = result1.substring(0, result1.length() - 1);
+//        }
+//
+//
+//
+//        int enrolledYear1 = enrollmentDate.getYear() % 100;
+//
+//        // Format the intakeId using the determined globalIntakeCounter
+//        String intakeId = String.format("%s-%02d%d", result1, enrolledYear1, intakeCounter.getGlobalIntakeCounter());
+//
+//        // Set intakeId to the EnrollmentDTO
+//        enrollmentDTO.setIntakeId(intakeId);
+//
+//
+//// Set intakeId to the Batch entity
+//        batch.setIntakeId(intakeId);
+//
+//// Save/update Batch entity
+//        batchRepository.save(batch);
+//
+//
+//        return intakeId;
+//    }
+
+
     public String generateIntakeIdDetails(EnrollmentDTO enrollmentDTO, LocalDate enrollmentDate) {
         Long batchId = enrollmentDTO.getBatchId();
         if (batchId == null) {
@@ -439,50 +643,29 @@ public class RegistrationAdvanceService {
             throw new IllegalArgumentException("Batch not found for ID: " + batchId);
         }
         Batch batch = batchOpt.get();
-        System.out.println(enrollmentDate+"enrollmentDate");
+        System.out.println(enrollmentDate + "enrollmentDate");
+
         int enrolledMonth = enrollmentDate.getMonthValue();
         int enrolledYear = enrollmentDate.getYear();
 
-        String coursename=batch.getCourse();
+        // Use generateCourseShortCode for consistent abbreviation (handles punctuation, &, schedule tags)
+        String coursenamesplitted = generateCourseShortCode(batch.getCourse());
 
-        List<String> excludeWords1 = Arrays.asList("in", "to", "for","as","and","of","from","part-time","full-time","PartTime","FullTime");
-
-
-        String coursenamesplitted = Arrays.stream(coursename.split("\\s+")) // Split into words
-                .filter(word -> !word.isEmpty()) // Remove empty strings
-                .filter(word -> !excludeWords1.contains(word.toLowerCase())) // Filter out excluded words
-                .map(word -> {
-
-                    if (word.equalsIgnoreCase("computer")) {
-                        return "comp";
-                    } else if (word.matches("\\d+")) {
-                        return word;
-                    } else {
-                        // For any other non-numeric word, return the first letter
-                        return String.valueOf(word.charAt(0));
-                    }
-                })
-                .collect(Collectors.joining("")) // Join letters with dots
-                .replace("-", "") // Remove hyphens
-                .toUpperCase(); // Convert to uppercase
-
-        // Remove the trailing period if present
-        if (coursenamesplitted.endsWith(".")) {
-            coursenamesplitted = coursenamesplitted.substring(0, coursenamesplitted.length() - 1);
-        }
-// Fetch all existing IntakeDetails for the batch
+        // Fetch all existing IntakeDetails for the batch
         List<IntakeDetails> intakeDetailsList = intakeDetailsRepository.findByBatchId(batchId);
 
-// Map the list of IntakeDetails to IntakeDetailsDTO
+        // Map the list of IntakeDetails to IntakeDetailsDTO
         List<IntakeDetailsDTO> existingIntakeDetails = intakeDetailsList.stream()
                 .map(IntakeDetailsMapper::toDto)
                 .collect(Collectors.toList());
 
-// Check if the enrolled date matches any existing IntakeDetails' startDate
+        // Check if the enrolled date matches any existing IntakeDetails' startDate
         for (IntakeDetailsDTO details : existingIntakeDetails) {
-            LocalDate startDate = details.getStartDate(); // No parsing needed
+            LocalDate startDate = details.getStartDate();
             String existingIntakeId = details.getIntakeId();
-            if (startDate.getYear() == enrolledYear && startDate.getMonthValue() == enrolledMonth && existingIntakeId.contains(coursenamesplitted)) {
+            if (startDate.getYear() == enrolledYear
+                    && startDate.getMonthValue() == enrolledMonth
+                    && existingIntakeId.contains(coursenamesplitted)) {
 
                 enrollmentDTO.setIntakeId(existingIntakeId);
                 batch.setIntakeId(existingIntakeId);
@@ -491,131 +674,100 @@ public class RegistrationAdvanceService {
             }
         }
 
-        // Fetch or create IntakeCounter entity
-//        IntakeCounter intakeCounter = intakeCounterRepository.findById(1L).orElse(new IntakeCounter());
+        // Fetch or create IntakeCounter entity per batch
         Optional<IntakeCounter> intakeCounterOpt = intakeCounterRepository.findByBatchId(batchId);
         IntakeCounter intakeCounter;
         if (intakeCounterOpt.isPresent()) {
             intakeCounter = intakeCounterOpt.get();
         } else {
-            // Create a new IntakeCounter if none exists for the batch
             intakeCounter = new IntakeCounter();
             intakeCounter.setBatchId(batchId);
-            intakeCounter.setLastGeneratedMonth(0); // Initialize with defaults
+            intakeCounter.setLastGeneratedMonth(0);
             intakeCounter.setLastGeneratedYear(0);
             intakeCounter.setGlobalIntakeCounter(0);
             intakeCounter.setPreviousGlobalIntakeCounter(0);
-
-            // Save the new IntakeCounter entity
             intakeCounterRepository.save(intakeCounter);
         }
 
+//        boolean isGapOfMonth = (enrolledYear != intakeCounter.getLastGeneratedYear()) ||
+//                (enrolledMonth - intakeCounter.getLastGeneratedMonth() > 1) ||
+//                (enrolledMonth - intakeCounter.getLastGeneratedMonth() < -10);
+//
+//        if (intakeCounter.getLastGeneratedMonth() == 0 || intakeCounter.getGlobalIntakeCounter() == 0) {
+//            // First time — initialise
+//            intakeCounter.setLastGeneratedMonth(enrolledMonth);
+//            intakeCounter.setLastGeneratedYear(enrolledYear);
+//            intakeCounter.setGlobalIntakeCounter(intakeCounter.getGlobalIntakeCounter() + 1);
+//        } else if (enrolledMonth == intakeCounter.getLastGeneratedMonth()
+//                && enrolledYear == intakeCounter.getLastGeneratedYear()) {
+//            // Same month and year — reuse existing counter value
+//            intakeCounter.setGlobalIntakeCounter(intakeCounter.getPreviousGlobalIntakeCounter());
+//        } else if (isGapOfMonth) {
+//            // Gap of more than 1 month or year changed — increment
+//            intakeCounter.setLastGeneratedMonth(enrolledMonth);
+//            intakeCounter.setLastGeneratedYear(enrolledYear);
+//            intakeCounter.setGlobalIntakeCounter(intakeCounter.getPreviousGlobalIntakeCounter() + 1);
+//        } else {
+//            // Consecutive new month — increment
+//            intakeCounter.setLastGeneratedMonth(enrolledMonth);
+//            intakeCounter.setLastGeneratedYear(enrolledYear);
+//            intakeCounter.setGlobalIntakeCounter(intakeCounter.getPreviousGlobalIntakeCounter() + 1);
+//        }
 
-        boolean isGapOfMonth = (enrolledYear != intakeCounter.getLastGeneratedYear()) ||
+        boolean isNewYear = enrolledYear != intakeCounter.getLastGeneratedYear();
+        boolean isGapOfMonth = isNewYear ||
                 (enrolledMonth - intakeCounter.getLastGeneratedMonth() > 1) ||
                 (enrolledMonth - intakeCounter.getLastGeneratedMonth() < -10);
 
-        if (intakeCounter.getLastGeneratedMonth() == 0||intakeCounter.getGlobalIntakeCounter() == 0) {
-            // Reset counter for new month or year or if it's the first entity
+        if (intakeCounter.getLastGeneratedMonth() == 0 || intakeCounter.getGlobalIntakeCounter() == 0) {
+            // First time ever for this batch — initialise at 1
             intakeCounter.setLastGeneratedMonth(enrolledMonth);
             intakeCounter.setLastGeneratedYear(enrolledYear);
-            intakeCounter.setGlobalIntakeCounter(intakeCounter.getGlobalIntakeCounter()+1);
-        }
+            intakeCounter.setGlobalIntakeCounter(1);
 
-        else if (enrolledMonth == intakeCounter.getLastGeneratedMonth() && enrolledYear == intakeCounter.getLastGeneratedYear()) {
-            // Same month and year as before
+        } else if (isNewYear) {
+            // New calendar year — reset counter back to 1
+            intakeCounter.setLastGeneratedMonth(enrolledMonth);
+            intakeCounter.setLastGeneratedYear(enrolledYear);
+            intakeCounter.setGlobalIntakeCounter(1);
+
+        } else if (enrolledMonth == intakeCounter.getLastGeneratedMonth()
+                && enrolledYear == intakeCounter.getLastGeneratedYear()) {
+            // Same month and year — reuse existing counter value
             intakeCounter.setGlobalIntakeCounter(intakeCounter.getPreviousGlobalIntakeCounter());
-        }
-        else if (isGapOfMonth) {
-            // Increment counter for new month or year
+
+        } else if (isGapOfMonth) {
+            // Gap of more than 1 month (same year) — increment
             intakeCounter.setLastGeneratedMonth(enrolledMonth);
             intakeCounter.setLastGeneratedYear(enrolledYear);
             intakeCounter.setGlobalIntakeCounter(intakeCounter.getPreviousGlobalIntakeCounter() + 1);
+
         } else {
-            // Increment counter for new month or year
+            // Consecutive new month (same year) — increment
             intakeCounter.setLastGeneratedMonth(enrolledMonth);
             intakeCounter.setLastGeneratedYear(enrolledYear);
             intakeCounter.setGlobalIntakeCounter(intakeCounter.getPreviousGlobalIntakeCounter() + 1);
         }
 
-        // Store current globalIntakeCounter as previousGlobalIntakeCounter for next comparison
+        // Store current as previous for next comparison
         intakeCounter.setPreviousGlobalIntakeCounter(intakeCounter.getGlobalIntakeCounter());
-
-        // Save/update IntakeCounter entity
         intakeCounterRepository.save(intakeCounter);
 
-        // Fetch the last intake count for the given month and year (assuming this logic is implemented elsewhere)
-
-        // Extract batchTypeCode, batchCourseCode, and enrolledYear
-        String batchTypeCode = batch.getType();
-        String batchCourseCode = batch.getCourse();
-
-
-        String result = Arrays.stream(batchTypeCode.split("[\\s_]+"))                  // Split into words
-                .filter(word -> !word.isEmpty())
-                .map(word -> String.valueOf(word.charAt(0)))
-                .collect(Collectors.joining())
-                .toUpperCase();
-
-        List<String> excludeWords = Arrays.asList("in", "to", "for","as","and","of","from","part-time","full-time","PartTime","FullTime");
-
-//        String result1 = Arrays.stream(batchCourseCode.split("\\s+"))        // Split into words
-//                .filter(word -> !word.isEmpty())
-//                .filter(word -> !excludeWords.contains(word))
-//                .map(word -> String.valueOf(word.charAt(0)))
-//                .collect(Collectors.joining("."))
-//                .replace("-", "")
-//                .toUpperCase();
-        String result1 = Arrays.stream(batchCourseCode.split("\\s+")) // Split into words
-                .filter(word -> !word.isEmpty()) // Remove empty strings
-                .filter(word -> !excludeWords.contains(word.toLowerCase())) // Filter out excluded words
-                .map(word -> {
-                    // If the word is a number, keep it as is
-//                    if (word.matches("\\d+")) {
-//                        return word;
-//                    }
-//                    // Otherwise, return the first letter
-//                    return String.valueOf(word.charAt(0));
-                    if (word.equals("computer")) {
-                        return "comp";
-                    } else if (word.matches("\\d+")) {
-                        return word;
-                    } else {
-                        // For any other non-numeric word, return the first letter
-                        return String.valueOf(word.charAt(0));
-                    }
-                })
-                .collect(Collectors.joining("")) // Join letters with dots
-                .replace("-", "") // Remove hyphens
-                .toUpperCase(); // Convert to uppercase
-
-        // Remove the trailing period if present
-        if (result1.endsWith(".")) {
-            result1 = result1.substring(0, result1.length() - 1);
-        }
-
-
-
+        // Use generateCourseShortCode for the final intake ID abbreviation as well
+        String result1 = generateCourseShortCode(batch.getCourse());
 
         int enrolledYear1 = enrollmentDate.getYear() % 100;
 
-        // Format the intakeId using the determined globalIntakeCounter
+        // Format: {courseAbbr}-{YY}{counter}
+        // Examples: HDCEC-2501, HDCEC-WE-2501, HDFMMEES-WD-2501
         String intakeId = String.format("%s-%02d%d", result1, enrolledYear1, intakeCounter.getGlobalIntakeCounter());
 
-        // Set intakeId to the EnrollmentDTO
         enrollmentDTO.setIntakeId(intakeId);
-
-
-// Set intakeId to the Batch entity
         batch.setIntakeId(intakeId);
-
-// Save/update Batch entity
         batchRepository.save(batch);
-
 
         return intakeId;
     }
-
 
     public List<RegistrationAdvance> getActiveStudentsByIntakeId(String intakeId) {
         return registrationAdvanceRepository.findActiveStudentsByIntakeId(intakeId);
@@ -1143,31 +1295,146 @@ public class RegistrationAdvanceService {
         }
     }
 
+//    public static String generateCourseShortCode(String courseName) {
+//        if (courseName == null || courseName.trim().isEmpty()) {
+//            throw new IllegalArgumentException("Course name cannot be null or empty.");
+//        }
+//
+//        List<String> excludeWords = Arrays.asList(
+//                "in", "to", "for", "as", "and", "of", "from",
+//                "part-time", "full-time", "parttime", "fulltime"
+//        );
+//
+//        return Arrays.stream(courseName.split("\\s+")) // Split by whitespace
+//                .filter(word -> !word.isEmpty()) // Remove empty strings
+//                .filter(word -> !excludeWords.contains(word.toLowerCase())) // Exclude filler words
+//                .map(word -> {
+//                    if (word.matches("\\d+")) {
+//                        return word; // Keep numbers
+//                    } else {
+//                        return String.valueOf(word.charAt(0)); // First letter
+//                    }
+//                })
+//                .collect(Collectors.joining("")) // Join without separators
+//                .replace("-", "") // Remove hyphens
+//                .toUpperCase(); // Final output in uppercase
+//    }
+
+//
+//    public static String generateCourseShortCode(String courseName) {
+//        if (courseName == null || courseName.trim().isEmpty()) {
+//            throw new IllegalArgumentException("Course name cannot be null or empty.");
+//        }
+//
+//        List<String> excludeWords = Arrays.asList(
+//                "in", "to", "for", "as", "and", "of", "from",
+//                "part-time", "full-time", "parttime", "fulltime", "&"
+//        );
+//
+//        Set<String> wdWords = new HashSet<>(Arrays.asList(
+//                "weekdays", "weekday", "monday", "tuesday",
+//                "wednesday", "thursday", "friday",
+//                "saturday", "saturdays"
+//        ));
+//        Set<String> weWords = new HashSet<>(Arrays.asList(
+//                "weekend", "weekends", "sunday", "sundays"
+//        ));
+//
+//        // Step 1: detect schedule tag first
+//        String scheduleTag = "";
+//        for (String raw : courseName.split("\\s+")) {
+//            String w = raw.replaceAll("^[^a-zA-Z0-9]+", "")
+//                    .replaceAll("[^a-zA-Z0-9]+$", "")
+//                    .toLowerCase();
+//            if (wdWords.contains(w)) { scheduleTag = "-WD"; break; }
+//            if (weWords.contains(w)) { scheduleTag = "-WE"; break; }
+//        }
+//
+//        // Step 2: build core abbreviation
+//        Set<String> allSchedule = new HashSet<>(wdWords);
+//        allSchedule.addAll(weWords);
+//
+//        String core = Arrays.stream(courseName.split("\\s+"))
+//                .filter(word -> !word.isEmpty())
+//                .map(word -> word.replaceAll("^[^a-zA-Z0-9]+", "")
+//                        .replaceAll("[^a-zA-Z0-9]+$", ""))
+//                .filter(word -> !word.isEmpty())
+//                .filter(word -> !excludeWords.contains(word.toLowerCase()))
+//                .filter(word -> !allSchedule.contains(word.toLowerCase()))
+//                .map(word -> {
+//                    if (word.equalsIgnoreCase("computer")) return "comp";
+//                    if (word.matches("\\d+")) return word;
+//                    return String.valueOf(word.charAt(0));
+//                })
+//                .collect(Collectors.joining(""))
+//                .replace("-", "")
+//                .toUpperCase();
+//
+//        // Step 3: append schedule tag
+//        return core + scheduleTag;
+//    }
+
     public static String generateCourseShortCode(String courseName) {
         if (courseName == null || courseName.trim().isEmpty()) {
             throw new IllegalArgumentException("Course name cannot be null or empty.");
         }
 
-        List<String> excludeWords = Arrays.asList(
+        Set<String> excludeWords = new HashSet<>(Arrays.asList(
                 "in", "to", "for", "as", "and", "of", "from",
-                "part-time", "full-time", "parttime", "fulltime"
-        );
+                "part-time", "full-time", "parttime", "fulltime", "&"
+        ));
 
-        return Arrays.stream(courseName.split("\\s+")) // Split by whitespace
-                .filter(word -> !word.isEmpty()) // Remove empty strings
-                .filter(word -> !excludeWords.contains(word.toLowerCase())) // Exclude filler words
-                .map(word -> {
-                    if (word.matches("\\d+")) {
-                        return word; // Keep numbers
-                    } else {
-                        return String.valueOf(word.charAt(0)); // First letter
-                    }
-                })
-                .collect(Collectors.joining("")) // Join without separators
-                .replace("-", "") // Remove hyphens
-                .toUpperCase(); // Final output in uppercase
+        Set<String> wdWords = new HashSet<>(Arrays.asList(
+                "weekdays", "weekday", "monday", "tuesday",
+                "wednesday", "thursday", "friday",
+                "saturday", "saturdays"
+        ));
+
+        Set<String> weWords = new HashSet<>(Arrays.asList(
+                "weekend", "weekends", "sunday", "sundays"
+        ));
+
+        Set<String> allSchedule = new HashSet<>(wdWords);
+        allSchedule.addAll(weWords);
+
+        // Step 1: detect schedule tag
+        // Split on EVERY non-alphanumeric character so "Engineering-sunday",
+        // "Engineering/sunday", "Engineering--sunday" are all caught correctly
+        String scheduleTag = "";
+        for (String token : courseName.split("[^a-zA-Z0-9]+")) {
+            String lc = token.toLowerCase();
+            if (wdWords.contains(lc)) { scheduleTag = "-WD"; break; }
+            if (weWords.contains(lc)) { scheduleTag = "-WE"; break; }
+        }
+
+        // Step 2: build core abbreviation
+        // First split on spaces, then sub-split each space-token on non-alphanumeric
+        // so "Engineering-sunday" → ["Engineering", "sunday"]
+        // This ensures "Engineering" still contributes its first letter
+        // even when a schedule word is hyphen-joined directly to it
+        List<String> coreParts = new ArrayList<>();
+        for (String spaceToken : courseName.split("\\s+")) {
+            for (String sub : spaceToken.split("[^a-zA-Z0-9]+")) {
+                if (sub.isEmpty()) continue;
+                String lc = sub.toLowerCase();
+                if (allSchedule.contains(lc)) continue;
+                if (excludeWords.contains(lc))  continue;
+
+                if (lc.equals("computer")) {
+                    coreParts.add("comp");
+                } else if (sub.matches("\\d+")) {
+                    coreParts.add(sub);
+                } else {
+                    coreParts.add(String.valueOf(sub.charAt(0)));
+                }
+            }
+        }
+
+        String core = String.join("", coreParts).toUpperCase();
+
+        // Step 3: append schedule tag
+        return core + scheduleTag;
     }
-
 
     @Transactional
     public List<StudentCertificateDTO> updateCertificateStatus(List<Long> registrationAdvanceIds) {
@@ -1190,5 +1457,21 @@ public class RegistrationAdvanceService {
     }
 
 
+    public List<StudentMarkSheetDTO> getGroupedMarkSheetsByIntakeId(String intakeId) {
+        List<RegistrationAdvance> registrations = registrationAdvanceRepository.findByIntakeId(intakeId);
+        List<StudentMarkSheetDTO> result = new ArrayList<>();
+
+        for (RegistrationAdvance reg : registrations) {
+            Student student = reg.getStudent();
+            result.add(new StudentMarkSheetDTO(
+                    student.getId(),
+                    reg.getId(),
+                    student.getName(),
+                    reg.getMarkSheets()
+            ));
+        }
+
+        return result;
+    }
 
 }

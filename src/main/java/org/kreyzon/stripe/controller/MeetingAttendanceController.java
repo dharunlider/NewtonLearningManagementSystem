@@ -407,4 +407,20 @@ public class MeetingAttendanceController {
         }
     }
 
+    @GetMapping("/meeting-attendance/{batchId}")
+    public ResponseEntity<List<MeetingAttendance>> getAttendanceByBatch(
+            @PathVariable Long batchId) {
+        return ResponseEntity.ok(
+                meetingAttendanceRepository.findByBatchId(batchId)
+        );
+    }
+
+    @GetMapping("/meeting-attendance/{batchId}/session/{sessionId}")
+    public ResponseEntity<List<MeetingAttendance>> getAttendanceBySession(
+            @PathVariable Long batchId,
+            @PathVariable String sessionId) {
+        return ResponseEntity.ok(
+                meetingAttendanceRepository.findByBatchIdAndSessionId(batchId, sessionId)
+        );
+    }
 }

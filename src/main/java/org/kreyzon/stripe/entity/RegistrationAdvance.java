@@ -102,6 +102,10 @@
         private boolean certificate;
         private String maritalStatus;
 
+        @ElementCollection
+        private List<MarkSheet> markSheets = new ArrayList<>();
+
+
 
 
 

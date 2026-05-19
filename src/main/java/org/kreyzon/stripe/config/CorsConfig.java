@@ -25,9 +25,9 @@ public class CorsConfig {
         config.addAllowedOrigin("https://5df0-49-204-113-63.ngrok-free.app");
         config.addAllowedOrigin("https://lms-trent-frontend.vercel.app");
         config.addAllowedOrigin("https://vbk0n794-8080.inc1.devtunnels.ms");
-        config.addAllowedOrigin("https://7kprmzp1-3000.inc1.devtunnels.ms/");
+        config.addAllowedOrigin("https://92q9vsfx-3001.inc1.devtunnels.ms/");
         config.addAllowedOrigin("https://newtoninternationalcollege.impulz-lms.com/");
-        config.addAllowedOrigin("https://newtoninternationalcollege.impulzlms.com");
+        config.addAllowedOrigin("https://92q9vsfx-3000.inc1.devtunnels.ms/");
 //        config.addAllowedOrigin("*");
         config.addAllowedHeader("*");
         config.addAllowedMethod(" GET, POST, PATCH, PUT, DELETE, OPTIONS");

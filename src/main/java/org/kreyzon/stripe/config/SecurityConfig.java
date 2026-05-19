@@ -45,7 +45,7 @@ public class SecurityConfig {
                         "/category/{id}",
                         "/courses",
                         "/requeststudent",
-                        "online-meeting/webhook/**",
+                        "/online-meeting/webhook/**",
                         "/batches",
                         "/request-otp",
                         "/registrationadvances/exists",

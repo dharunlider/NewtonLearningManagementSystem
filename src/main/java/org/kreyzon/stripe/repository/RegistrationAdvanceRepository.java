@@ -82,11 +82,22 @@ public interface RegistrationAdvanceRepository extends JpaRepository<Registratio
     void updateCertificatesToTrueForIds(@Param("ids") List<Long> ids);
 
 
-    @Query("SELECT r FROM RegistrationAdvance r WHERE r.batch.onlineclasslink LIKE :meetingId AND r.status = 'Active'")
-    List<RegistrationAdvance> findActiveByMeetingId(@Param("meetingId") String meetingId);
+//    @Query("SELECT r FROM RegistrationAdvance r WHERE r.batch.onlineclasslink LIKE :meetingId AND r.status = 'Active'")
+//    List<RegistrationAdvance> findActiveByMeetingId(@Param("meetingId") String meetingId);
+
+    @Query("""
+SELECT r
+FROM RegistrationAdvance r
+WHERE r.batch.onlineclasslink LIKE :meetingId
+AND r.status = 'Active'
+""")
+    List<RegistrationAdvance> findActiveByMeetingId(
+            @Param("meetingId") String meetingId
+    );
 
     @Query("SELECT ra FROM RegistrationAdvance ra WHERE ra.batch.id = :batchId AND ra.status = 'Active'")
     List<RegistrationAdvance> findActiveStudentsByBatchId(Long batchId);
 
+    Optional<RegistrationAdvance> findByStudentNricAndStudentEmailAndStudentDob(String nric, String email, String dob);
 
 }

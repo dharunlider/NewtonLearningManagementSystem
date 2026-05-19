@@ -11,4 +11,7 @@ import javax.persistence.Embeddable;
 public class ModuleDetails {
     private Long id;
     private String moduleName;
+    private String moduleNameCode;
+    private String facilitatorName;
+    private String facilitatorId;
 }

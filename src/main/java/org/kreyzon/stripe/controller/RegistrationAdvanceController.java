@@ -979,4 +979,84 @@ public class RegistrationAdvanceController {
         return ResponseEntity.ok(activeStudents);
     }
 
+    @GetMapping("/intake/{intakeId}")
+    public ResponseEntity<List<StudentMarkSheetDTO>> getMarkSheetsByIntakeId(@PathVariable String intakeId) {
+        List<StudentMarkSheetDTO> grouped = registrationAdvanceService.getGroupedMarkSheetsByIntakeId(intakeId);
+        return ResponseEntity.ok(grouped);
+    }
+
+    @PutMapping("/registration/{id}/marks")
+    public ResponseEntity<?> updateMark(
+            @PathVariable Long id,
+            @RequestBody MarkUpdateRequest request) {
+
+        Optional<RegistrationAdvance> optional = registrationAdvanceRepository.findById(id);
+        if (optional.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        RegistrationAdvance registration = optional.get();
+
+        List<MarkSheet> markSheets = registration.getMarkSheets();
+        boolean found = false;
+        for (MarkSheet markSheet : markSheets) {
+            if (markSheet.getModule().equalsIgnoreCase(request.getModule())) {
+                markSheet.setMark(request.getMark());
+                found = true;
+                break;
+            }
+        }
+
+        if (!found) {
+            return ResponseEntity.badRequest().body("Module not found");
+        }
+
+        registration.setMarkSheets(markSheets);
+        registrationAdvanceRepository.save(registration);
+
+        return ResponseEntity.ok("Mark updated successfully");
+    }
+
+    @GetMapping("/student/marksheet")
+    public ResponseEntity<?> getStudentMarksheetByDetails(
+            @RequestParam String nric,
+            @RequestParam String email,
+            @RequestParam String dob) {
+
+        Optional<RegistrationAdvance> regOpt = registrationAdvanceRepository
+                .findByStudentNricAndStudentEmailAndStudentDob(nric, email, dob);
+
+        if (regOpt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Invalid");
+        }
+
+        RegistrationAdvance registration = regOpt.get();
+        Student student = registration.getStudent();
+
+        if ("Registered".equalsIgnoreCase(student.getStatus()) || "New".equalsIgnoreCase(student.getStatus())) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body("Still in register. Please contact admin.");
+        }
+
+        if (!"Active".equalsIgnoreCase(student.getStatus())) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body("Invalid");
+        }
+
+        // Collect module marks, ignore -1
+        Map<String, Integer> moduleMarks = new LinkedHashMap<>();
+        for (MarkSheet markSheet : registration.getMarkSheets()) {
+            if (markSheet.getMark() != -1) {
+                moduleMarks.put(markSheet.getModule(), markSheet.getMark());
+            }
+        }
+
+        // Prepare response
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("averageGradesPerModule", moduleMarks);
+        response.put("student", student);
+
+        return ResponseEntity.ok(response);
+    }
+
 }
